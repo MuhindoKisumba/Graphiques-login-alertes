@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Enterprise Network Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<h2> Login</h2>
+<input id="user" placeholder="username">
+<input id="pass" type="password" placeholder="password">
+<button onclick="login()">Login</button>
+
+<h2> Traffic</h2>
+<table border="1">
+<thead>
+<tr><th>IP</th><th>Hostname</th><th>MAC</th><th>MB</th></tr>
+</thead>
+<tbody id="table"></tbody>
+</table>
+
+<h2> Consommation par heure</h2>
+<canvas id="chart"></canvas>
+
+<script>
+let TOKEN = ""
+
+async function login() {
+    let res = await fetch("http://localhost:8000/login?username=" +
+        user.value + "&password=" + pass.value, {method:"POST"})
+
+    let data = await res.json()
+    TOKEN = data.token
+
+    loadTraffic()
+    loadChart()
+}
+
+async function loadTraffic() {
+    let res = await fetch("http://localhost:8000/traffic", {
+        headers: {Authorization: "Bearer " + TOKEN}
+    })
+    let data = await res.json()
+
+    let table = document.getElementById("table")
+    table.innerHTML = ""
+
+    data.forEach(d => {
+        table.innerHTML += `<tr>
+        <td>${d.ip}</td>
+        <td>${d.hostname}</td>
+        <td>${d.mac}</td>
+        <td>${d.mb.toFixed(2)}</td>
+        </tr>`
+    })
+}
+
+async function loadChart() {
+    let res = await fetch("http://localhost:8000/stats", {
+        headers: {Authorization: "Bearer " + TOKEN}
+    })
+    let data = await res.json()
+
+    let ctx = document.getElementById("chart")
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: data.map(d => d.hour),
+            datasets: [{
+                label: 'MB / heure',
+                data: data.map(d => d.mb)
+            }]
+        }
+    })
+}
+</script>
+
+</body>
+</html>

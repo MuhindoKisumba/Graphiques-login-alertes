@@ -1,0 +1,9 @@
+Collector (PowerShell)
+        ↓
+SQLite / PostgreSQL
+        ↓
+API sécurisée (FastAPI + JWT)
+        ↓
+Dashboard Web (Chart.js)
+        ↓
+Alertes (Telegram)
